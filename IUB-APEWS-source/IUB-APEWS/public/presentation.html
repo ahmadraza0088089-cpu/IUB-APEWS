@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="/project-materials.css" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script defer src="/presentation.js"></script>
+    <title>IUB APEWS | Viva presentation</title>
+  </head>
+  <body>
+    <header>
+      <p>The Islamia University of Bahawalpur · Viva presentation</p>
+      <h1>Academic Performance &amp; Early Warning System</h1>
+      <p class="material-links">
+        <a href="/">Open the application</a
+        ><a href="/project-report.html">Read the final report</a>
+      </p>
+    </header>
+    <main>
+      <section class="slide">
+        <h2>Early academic support</h2>
+        <p>
+          Attendance, marks, and historical results can reveal a course risk
+          while a student still has time to improve. IUB APEWS organizes those
+          records, explains the indicators, and gives advisors a follow-up
+          history.
+        </p>
+      </section>
+      <section class="slide">
+        <h2>Relational database</h2>
+        <ul>
+          <li>Faculty, department, program, and student hierarchy</li>
+          <li>Course offerings and many-to-many student enrollments</li>
+          <li>
+            Session attendance, assessment results, and published academic
+            outcomes
+          </li>
+          <li>
+            Risk assessments, warnings, advising interventions, and an audit log
+          </li>
+        </ul>
+        <p>
+          Keys, joins, constraints, views, indexes, transactions, and triggers
+          support the workflow.
+        </p>
+      </section>
+      <section class="slide">
+        <h2>Four academic roles</h2>
+        <ul>
+          <li>
+            Administrators manage structure, enrollments, rules, and access.
+          </li>
+          <li>
+            Teachers enter attendance and marks for their assigned offerings.
+          </li>
+          <li>Advisors review their advisees and record interventions.</li>
+          <li>
+            Students see personal results, alerts, and shared follow-up notes.
+          </li>
+        </ul>
+      </section>
+      <section class="slide">
+        <h2>Explain the warning</h2>
+        <p>
+          In the sample case, attendance is 69%, midterm performance is 43%, and
+          previous CGPA is 2.18. The warning presents the measured signals and
+          recommends advisor review.
+        </p>
+        <p>
+          Prototype weights are 30% attendance, 30% current performance, 20%
+          prior CGPA, and 20% prior SGPA trend.
+        </p>
+      </section>
+      <section class="slide">
+        <h2>Logistic regression experiment</h2>
+        <p>
+          384 training enrollments. Spring 2026 holdout with 192 synthetic
+          enrollments.
+        </p>
+        <div class="kpis">
+          <div><strong>96.88%</strong>Accuracy</div>
+          <div><strong>64.29%</strong>Precision</div>
+          <div><strong>90.00%</strong>Recall</div>
+          <div><strong>75.00%</strong>F1 score</div>
+        </div>
+        <p>
+          177 correct passes, 9 correct failures, 5 false positives, and 1 false
+          negative. The experiment provides a reproducible synthetic baseline
+          for further evaluation.
+        </p>
+      </section>
+      <section class="slide">
+        <h2>Demonstration walkthrough</h2>
+        <ol>
+          <li>Open the Academic Overview for Fall 2026.</li>
+          <li>Review a warning and its contributing factors.</li>
+          <li>Use the profile menu to preview an advisor and a student.</li>
+          <li>
+            Open Reports &amp; Analytics to export a report or inspect Model
+            Evaluation.
+          </li>
+        </ol>
+      </section>
+      <section class="slide">
+        <h2>Evaluation and next steps</h2>
+        <p>
+          The prototype illustrates how DBMS and analytics support a defensible
+          advising workflow. Further work includes authorized university
+          integration and validation on approved academic data.
+        </p>
+        <p><a href="/">Open IUB APEWS</a></p>
+      </section>
+      <nav class="slide-nav" aria-label="Presentation slides" hidden>
+        <button id="previous" type="button">Previous</button>
+        <span id="position" role="status"></span>
+        <button id="next" type="button">Next</button>
+      </nav>
+    </main>
+  </body>
+</html>

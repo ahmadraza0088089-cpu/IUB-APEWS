@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Final report for the IUB Academic Performance & Early Warning System"
+    />
+    <link rel="stylesheet" href="/project-materials.css" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>IUB APEWS | Final project report</title>
+  </head>
+  <body>
+    <header>
+      <p>
+        The Islamia University of Bahawalpur · Database Management Systems and
+        Data Science
+      </p>
+      <h1>Academic Performance &amp; Early Warning System</h1>
+      <p>Final project report</p>
+      <p class="material-links">
+        <a href="/">Open the application</a
+        ><a href="/presentation.html">View presentation</a>
+      </p>
+    </header>
+    <main class="content">
+      <section>
+        <h2>Project objective</h2>
+        <p>
+          Academic records are most useful when teaching and advising staff can
+          see changes before final grades arrive. IUB APEWS stores session
+          attendance, assessment marks, and results in a relational model, then
+          uses them to surface course-level risk and coordinate follow-up. It
+          serves as an academic decision-support layer alongside existing
+          university systems.
+        </p>
+        <p>
+          The semester-project demonstration uses fictional student records,
+          four departments, eight courses, and four teaching terms. Official
+          institutional data requires university authorization.
+        </p>
+      </section>
+      <section>
+        <h2>Academic workflow</h2>
+        <ol>
+          <li>
+            An administrator creates faculties, departments, programs,
+            instructors, courses, semesters, and teaching assignments. The
+            administrator enrolls students and links advisors and user accounts.
+          </li>
+          <li>
+            A teacher records session attendance and assessment marks for an
+            assigned roster. Course totals, grades, SGPA, and CGPA enter as
+            published results.
+          </li>
+          <li>
+            An administrator or teacher calculates explainable course-enrollment
+            risk for a selected semester. Medium- and high-risk cases in active
+            semesters create or update early warnings.
+          </li>
+          <li>
+            An advisor reviews an assigned student’s warning, records an action,
+            sets the follow-up date, and records the outcome. The advisor can
+            publish a separate student-facing note.
+          </li>
+          <li>
+            Authorized users compare results over time and download
+            scope-filtered reports. Students can view their own attendance,
+            marks, academic results, warnings, and shared notes.
+          </li>
+        </ol>
+      </section>
+      <section>
+        <h2>Relational model</h2>
+        <p>
+          The schema contains 22 tables. Separate course offerings, advisor
+          assignments, and application account links capture teaching, advising,
+          and identity as explicit relationships.
+        </p>
+        <div class="table">
+          <table>
+            <thead>
+              <tr>
+                <th>Area</th>
+                <th>Tables</th>
+                <th>Relationships</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Academic catalog</td>
+                <td>
+                  faculties, departments, programs, students, teachers, courses,
+                  semesters
+                </td>
+                <td>
+                  Faculty → department → program → student. Departments own
+                  courses and teacher records.
+                </td>
+              </tr>
+              <tr>
+                <td>Course delivery</td>
+                <td>
+                  course_offerings, enrollments, attendance_sessions,
+                  attendance_records
+                </td>
+                <td>
+                  One offering per course and semester. Enrollment joins
+                  students to offerings. Attendance joins a session to an
+                  enrollment in the same offering.
+                </td>
+              </tr>
+              <tr>
+                <td>Marks and results</td>
+                <td>
+                  assessments, assessment_results, course_results,
+                  semester_results
+                </td>
+                <td>
+                  Assessment results connect assessments to enrollments. Course
+                  results belong to one enrollment. Semester results are unique
+                  per student and semester.
+                </td>
+              </tr>
+              <tr>
+                <td>Advising and risk</td>
+                <td>
+                  academic_rules, advisor_assignments, risk_assessments,
+                  early_warnings, interventions
+                </td>
+                <td>
+                  Rules can apply by program and date. An enrollment has one
+                  current risk record and one warning. Warnings can have
+                  multiple interventions.
+                </td>
+              </tr>
+              <tr>
+                <td>Access and auditing</td>
+                <td>academic_accounts, audit_logs</td>
+                <td>
+                  Accounts map verified Identity users to a role and optional
+                  person record. Database triggers log writes with actor,
+                  action, table, record, and time.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Primary and foreign keys, unique constraints, range checks, and
+          indexes support consistency. The campus is a department attribute.
+          Student department, course result context, and assessment context
+          derive through foreign keys to avoid duplicated facts. The database
+          includes attendance, course performance, and department performance
+          views with joins and grouped aggregates. A trigger guards mismatched
+          rosters and assessment marks, and transactions keep roster updates and
+          warning generation consistent.
+        </p>
+      </section>
+      <section>
+        <h2>Indicators and rules</h2>
+        <ul>
+          <li>
+            <strong>Attendance</strong> divides present and late sessions by
+            recorded sessions excluding excused absences. Unrecorded attendance
+            is missing.
+          </li>
+          <li>
+            <strong>Assessment performance</strong> divides weighted earned
+            percentages by the total weight of recorded assessments. An
+            unweighted mean applies when recorded assessments have zero total
+            weight. Published course results provide grades and outcomes.
+          </li>
+          <li>
+            <strong>GPA and failure</strong> use recorded semester and course
+            results. Failure rates use finalized pass/fail results as the
+            denominator. A repeat is multiple recorded enrollments in the same
+            course.
+          </li>
+          <li>
+            <strong>Rule-based risk</strong> measures how far attendance,
+            midterm performance (or the recorded assessment average), and prior
+            CGPA fall below their thresholds, plus the decline in prior SGPA.
+            The component scales are 4 points per attendance percentage point, 5
+            per performance percentage point, 100 per CGPA point, and 125 per
+            SGPA point. Each component is capped at 100.
+          </li>
+          <li>
+            <strong>Defaults</strong> are 30% attendance, 30% performance, 20%
+            CGPA, and 20% trend, with medium and high boundaries at 35 and 55.
+            Missing signals are dropped and available weights renormalized.
+            Program rules override global rules when effective. The attendance
+            default is 80%; grading weights and other risk thresholds are
+            configurable prototype values.
+          </li>
+        </ul>
+        <p>
+          In the demonstration, an enrollment with 69% attendance, a 43%
+          midterm, a previous CGPA of 2.18, and a decline in prior SGPA shows
+          the measured signals and a recommended advisor review.
+        </p>
+      </section>
+      <section>
+        <h2>Prediction and evaluation</h2>
+        <p>
+          The prototype fits L2-regularized logistic regression to predict a
+          published course failure. Features are attendance, quiz average,
+          assignment average, midterm, prior SGPA and CGPA, prior failures,
+          credit hours, and SGPA change. Current-term signals use records
+          through the first 60% of the term and exclude finals. The model
+          imputes and standardizes features using training observations only. A
+          temporal split reserved Spring 2026 as the holdout and used 384
+          earlier enrollments for training.
+        </p>
+        <div class="kpis">
+          <div><strong>96.88%</strong>Accuracy</div>
+          <div><strong>64.29%</strong>Precision</div>
+          <div><strong>90.00%</strong>Recall</div>
+          <div><strong>75.00%</strong>F1 score</div>
+        </div>
+        <div class="table">
+          <table>
+            <caption>
+              Spring 2026 holdout, 192 enrollments, cutoff 0.50
+            </caption>
+            <thead>
+              <tr>
+                <th>Actual result</th>
+                <th>Predicted pass</th>
+                <th>Predicted fail</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>Pass</th>
+                <td>177</td>
+                <td>5</td>
+              </tr>
+              <tr>
+                <th>Fail</th>
+                <td>1</td>
+                <td>9</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          The largest standardized coefficients by magnitude were midterm,
+          assignment average, and quiz average. The sample is synthetic,
+          failures are infrequent, and the same students can appear across
+          terms. These metrics describe this experiment. An institutional model
+          would need approved records, further validation, and a review of
+          probability calibration and subgroup performance before academic use.
+        </p>
+      </section>
+      <section>
+        <h2>Access and privacy</h2>
+        <ul>
+          <li>
+            <strong>Administrator</strong> manages catalog, enrollment, identity
+            links, rules, system-wide reports, and the audit log.
+          </li>
+          <li>
+            <strong>Teacher</strong> manages records for assigned offerings and
+            can mark an open warning in review.
+          </li>
+          <li>
+            <strong>Advisor</strong> monitors assigned advisees and manages
+            counseling and follow-up cases.
+          </li>
+          <li>
+            <strong>Student</strong> views personal records and student-facing
+            advice.
+          </li>
+        </ul>
+        <p>
+          Netlify Identity handles credential storage and authentication. The
+          API enforces role and record scope and sends protected responses with
+          private caching disabled. The signed-out sample contains only
+          synthetic records. Private advising notes stay within the staff views
+          that need them.
+        </p>
+      </section>
+      <section>
+        <h2>Technology and scope</h2>
+        <p>
+          React and TanStack Start provide the application. Chart.js renders
+          semester trends. Netlify Functions run server requests, and Drizzle
+          ORM connects to managed PostgreSQL. The model and explainable rules
+          use shared TypeScript modules. These choices adapt the proposed
+          technology stack to the hosting environment.
+        </p>
+        <p>
+          Future work includes authorized MyIUB or LMS integration,
+          administrative data imports, scheduled institutional notifications,
+          intervention-effect analysis, and policy review with university
+          stakeholders.
+        </p>
+        <p>
+          Project context and academic regulations come from the specification
+          and public university materials.
+          <a href="https://www.iub.edu.pk/"
+            >The Islamia University of Bahawalpur</a
+          >
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

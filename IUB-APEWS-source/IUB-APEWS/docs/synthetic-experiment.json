@@ -1,0 +1,22 @@
+{
+  "dataset": "Deterministic synthetic academic records",
+  "students": 96,
+  "training": 384,
+  "testing": 192,
+  "testTerm": "Spring 2026",
+  "accuracy": 0.96875,
+  "precision": 0.6428571428571429,
+  "recall": 0.9,
+  "f1": 0.75,
+  "confusion": [
+    177,
+    5,
+    1,
+    9
+  ],
+  "influences": [
+    "Midterm",
+    "Assignment average",
+    "Quiz average"
+  ]
+}
